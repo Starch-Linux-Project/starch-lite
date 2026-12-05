@@ -30,6 +30,7 @@ class InstallerSafety(unittest.TestCase):
     def test_installer_presentation_is_branded_and_erase_is_initial(self):
         branding = yaml.safe_load((ROOT / 'calamares/branding/starch/branding.desc').read_text())
         self.assertFalse(branding['welcomeStyleCalamares'])
+        self.assertEqual(branding['windowExpanding'], 'fullscreen')
         self.assertNotIn('test installer', branding['strings']['versionedName'].lower())
         self.assertEqual(branding['strings']['productUrl'], '')
         self.assertEqual(branding['strings']['supportUrl'], branding['strings']['productUrl'])
@@ -401,7 +402,7 @@ class InstallerSafety(unittest.TestCase):
             self.assertEqual(image.read_bytes(), b'png fixture')
             installed = fs / 'usr/share/starch-installer/target-overlay/usr/share/wallpapers' / package.name
             self.assertEqual((installed / 'contents/images/3840x2160.png').read_bytes(), b'png fixture')
-    def test_evergreen_uses_the_shared_xfce_and_greeter_path(self):
+    def test_evergreen_remains_available(self):
         spec = importlib.util.spec_from_file_location('stage_wallpapers', ROOT / 'scripts/build/stage-installer.py')
         stage = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(stage)
@@ -414,5 +415,22 @@ class InstallerSafety(unittest.TestCase):
             stage.stage_wallpapers(fs, inputs)
             default = fs / 'usr/share/wallpapers/Starch-Evergreen/contents/images/3840x2160.jpg'
             self.assertEqual(default.read_bytes(), b'evergreen fixture')
+            installed = fs / 'usr/share/starch-installer/target-overlay' / default.relative_to(fs)
+            self.assertEqual(installed.read_bytes(), default.read_bytes())
+
+    def test_meridian_uses_the_default_xfce_and_greeter_path(self):
+        spec = importlib.util.spec_from_file_location('stage_wallpapers', ROOT / 'scripts/build/stage-installer.py')
+        stage = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(stage)
+        self.assertTrue((ROOT / 'wallpapers/meridian.jpg').is_file())
+        with tempfile.TemporaryDirectory() as d:
+            temporary = Path(d)
+            fs = temporary / 'airootfs'
+            inputs = temporary / 'wallpapers'
+            inputs.mkdir()
+            (inputs / 'meridian.jpg').write_bytes(b'meridian fixture')
+            stage.stage_wallpapers(fs, inputs)
+            default = fs / 'usr/share/wallpapers/Starch-Meridian/contents/images/3840x2160.jpg'
+            self.assertEqual(default.read_bytes(), b'meridian fixture')
             installed = fs / 'usr/share/starch-installer/target-overlay' / default.relative_to(fs)
             self.assertEqual(installed.read_bytes(), default.read_bytes())

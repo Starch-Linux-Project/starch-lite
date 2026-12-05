@@ -16,6 +16,7 @@ LUU_FILES = {
 
 WALLPAPER_SUFFIXES = {'.avif', '.bmp', '.gif', '.jpeg', '.jpg', '.jxl', '.png', '.svg', '.tif', '.tiff', '.webp'}
 EVERGREEN_SOURCE = 'wyxina-tree-8559118.jpg'
+MERIDIAN_SOURCE = 'meridian.jpg'
 
 
 def stage_wallpapers(fs, input_dir=None):
@@ -38,6 +39,8 @@ def stage_wallpapers(fs, input_dir=None):
         package_name = f'Starch-{slug}-{digest}'
         if relative == EVERGREEN_SOURCE:
             package_name = 'Starch-Evergreen'
+        elif relative == MERIDIAN_SOURCE:
+            package_name = 'Starch-Meridian'
         image_name = f'3840x2160{source.suffix.lower()}'
         for root in (fs, overlay):
             package = root / 'usr/share/wallpapers' / package_name

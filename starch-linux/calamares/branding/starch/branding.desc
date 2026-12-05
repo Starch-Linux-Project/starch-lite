@@ -1,6 +1,6 @@
 componentName: starch
 welcomeStyleCalamares: false
-windowExpanding: normal
+windowExpanding: fullscreen
 windowSize: 900px,650px
 windowPlacement: center
 slideshow: []

@@ -290,7 +290,7 @@ selection vendor-based and conservative for unknown input.
   `artix-arch-extra` and the expected `starch-lite` and `artix-keyring` entries.
 - Verify allowed package names, basenames, regular-file status, non-symlink
   inputs, and SHA-256 checksums before using a bundle. Inspect the actual Lite
-  archive identity (`0.2.2-19`) and reject retired desktop and audio/PAM payloads. Update the
+  archive identity (`0.2.2-20`) and reject retired desktop and audio/PAM payloads. Update the
   reviewed package version in `profiles.verify_lite_archive()` on package releases.
 - Preserve the pinned Artix keyring acquisition record and checksum.
 - Lite trust initialization is isolated; it must not populate or weaken the
@@ -340,6 +340,7 @@ Calamares on X11 using Qt's `xcb` backend, preserving `DISPLAY` and
 `XAUTHORITY`. LightDM automatically starts Xfce for the disposable live account.
 
 The launcher opens Calamares directly with standard keyboard input.
+The installer branding starts Calamares fullscreen (frameless and maximized).
 Installed-system autologin must remain disabled and validated.
 
 ### Lite
@@ -618,7 +619,8 @@ entry directly, including the absolute icon path. Existing users can retain
 copied launcher entries; a new ISO does not repair their local panel state.
 Treat a panel icon issue separately from the AppImage's running-window icon.
 
-Wallpaper images are copied into the live root and target overlay. Read
+Wallpaper images are copied into the live root and target overlay. Meridian is
+the default Xfce and installed greeter background. Read
 `wallpapers/README.md` and the supported suffix set before adding formats.
 
 Original Starch software is GPL-3.0-or-later. The root `fastfetch-text` artwork

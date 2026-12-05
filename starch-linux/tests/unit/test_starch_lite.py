@@ -47,7 +47,7 @@ def bundle(root):
         filename = f'{name}-1.0-1-x86_64.pkg.tar.zst'
         stream = io.BytesIO()
         with tarfile.open(fileobj=stream, mode='w') as archive:
-            data = f'pkgname = {name}\npkgver = 0.2.2-19\n'.encode()
+            data = f'pkgname = {name}\npkgver = 0.2.2-20\n'.encode()
             member = tarfile.TarInfo('.PKGINFO')
             member.size = len(data)
             archive.addfile(member, io.BytesIO(data))
@@ -147,8 +147,13 @@ class LiteProfile(unittest.TestCase):
             self.assertFalse(config.getboolean('Seat:*', 'allow-guest'))
             config.read(root / 'etc/lightdm/slick-greeter.conf')
             self.assertEqual(config['Greeter']['background'],
-                             '/usr/share/wallpapers/Starch-Evergreen/contents/images/3840x2160.jpg')
+                             '/usr/share/wallpapers/Starch-Meridian/contents/images/3840x2160.jpg')
             self.assertFalse(config.getboolean('Greeter', 'draw-user-backgrounds'))
+
+    def test_xfce_defaults_use_meridian_wallpaper(self):
+        script = (ROOT / 'packages/starch-lite/integration/root/usr/lib/starch-lite/'
+                  'xfce-defaults').read_text()
+        self.assertIn('/usr/share/wallpapers/Starch-Meridian/contents/images/3840x2160.jpg', script)
 
     def test_lite_package_accepts_either_display_manager_provider(self):
         pkgbuild = (ROOT / 'packages/starch-lite/integration/PKGBUILD').read_text()

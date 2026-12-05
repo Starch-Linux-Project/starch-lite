@@ -36,7 +36,7 @@ set_default xfce4-session /compat/LaunchKDE bool false
 # Xfdesktop identifies outputs by their XRandR connector name.
 for monitor in $(xrandr --query | awk '$2 == "connected" {print $1}'); do
     set_default xfce4-desktop "/backdrop/screen0/monitor$monitor/workspace0/last-image" string \
-        /usr/share/wallpapers/Starch-Evergreen/contents/images/3840x2160.jpg
+        /usr/share/wallpapers/Starch-Meridian/contents/images/3840x2160.jpg
     set_default xfce4-desktop "/backdrop/screen0/monitor$monitor/workspace0/image-style" int 5
 done
 touch "$state/xfce-configured"
