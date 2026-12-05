@@ -69,8 +69,8 @@ class LiveProfile(unittest.TestCase):
         self.assertEqual(len(packages), len(set(packages)))
         self.assertTrue({"fish", "fuse2", "fastfetch", "lightdm", "lightdm-gtk-greeter",
                          "xfce4-session", "xfce4-panel", "thunar", "xorg-server",
-                         "qt6-virtualkeyboard", "networkmanager", "network-manager-applet",
-                         "cosmic-terminal", "kdialog", "firefox", "nftables"}.issubset(packages))
+                         "networkmanager", "network-manager-applet",
+                         "cosmic-terminal", "firefox", "nftables"}.issubset(packages))
         self.assertFalse({"plasma-desktop", "plasma-workspace", "sddm", "xorg-xwayland"} & set(packages))
 
     def test_nftables_workstation_firewall(self):
@@ -88,12 +88,9 @@ class LiveProfile(unittest.TestCase):
         launcher = (FS / "usr/local/bin/starch-install").read_text()
         self.assertIn("--preserve-env=DISPLAY,XAUTHORITY", launcher)
         self.assertIn("export QT_QPA_PLATFORM=xcb", launcher)
-        self.assertIn("kdialog --title", launcher)
-        self.assertIn('standard "Standard keyboard" on', launcher)
-        self.assertIn("--standard-keyboard", launcher)
+        self.assertNotIn("kdialog", launcher)
         self.assertIn("unset QT_IM_MODULE", launcher)
-        self.assertIn("--on-screen-keyboard", launcher)
-        self.assertIn("export QT_IM_MODULE=qtvirtualkeyboard", launcher)
+        self.assertNotIn("qtvirtualkeyboard", launcher)
         self.assertNotIn("--preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR", launcher)
 
     def test_linux_update_utility_archiso_permissions(self):

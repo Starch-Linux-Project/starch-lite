@@ -1,6 +1,5 @@
-# Virtual keyboard
+# Installer input
 
-Before Calamares starts, choose **standard keyboard** (the default) or
-**on-screen keyboard**. The on-screen option supplies a keyboard for the
-installer's text and password fields. To change modes, close and relaunch the
-installer. This choice applies only to the installer.
+Open **Install Starch Lite** to start Calamares directly. Use a connected
+keyboard for text and password fields. On supported touchscreens, tap controls
+to navigate the installer.

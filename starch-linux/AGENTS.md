@@ -339,9 +339,7 @@ The live installer launcher is
 Calamares on X11 using Qt's `xcb` backend, preserving `DISPLAY` and
 `XAUTHORITY`. LightDM automatically starts Xfce for the disposable live account.
 
-The launcher offers standard keyboard mode by default and an optional
-on-screen-keyboard mode for installer fields. Keep that choice scoped to the
-installer.
+The launcher opens Calamares directly with standard keyboard input.
 Installed-system autologin must remain disabled and validated.
 
 ### Lite
@@ -598,7 +596,7 @@ coverage from a single successful default installation:
 - Correct kernel/init/display manager and absence of incompatible desktop state.
 - Account creation, authenticated login, screen locking, logout, and reboot.
 - Network, audio, portals, Flatpak configuration, and update-utility launch.
-- Keyboard mode and desktop on-screen-keyboard behavior where affected.
+- Direct installer launch and touchscreen navigation where affected.
 - Bootloader maintenance through the relevant update hooks and failure cases.
 
 Physical hardware remains necessary for GPU behavior, touch mapping, sensors,
