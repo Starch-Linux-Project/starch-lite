@@ -1,7 +1,7 @@
-# Starch Lite Project
+# Starch Lite
 
-Starch Lite, a personal Linux made to  serve you the endless horizons of Arch/Artix,
-without roleplaying as a systems engineer. 
+Starch Lite, a simple lightweight Linux designed for efficient operation and ultimate user
+control. Built on Artix and uses Artix repositories as well as Arch's extra repository. 
 
 If you'd like to contribute to this project, understand your contribution matters
 more than you likely think. I'm currently one dude spending many hours out of my 
@@ -21,10 +21,10 @@ a fix to anything you think could be improved. 5 niche experts > one dude.
 
 # Starch Lite
 
-Starch Lite is an x86_64 Linux distribution with a dedicated live ISO and a
-graphical online installer. The live session uses Xfce on X11 with LightDM,
-systemd, and the Arch `linux` kernel. Calamares installs Starch Lite directly
-with Xfce, LightDM, Linux Zen, OpenRC, and Artix repositories plus Arch `extra`.
+Starch Lite is an x86_64 Linux distribution with a graphical online installer. 
+The live session uses Xfce on X11 with LightDM, systemd, and the Arch `linux` kernel. 
+Calamares installs Starch Lite directly with Xfce, LightDM, Linux Zen, OpenRC, and 
+Artix repositories plus Arch `extra`.
 
 Calamares downloads fresh packages with pacstrap and erases the selected disk.
 The installed system uses ext4, Limine (UEFI or BIOS), zram, NetworkManager,
@@ -42,6 +42,9 @@ Source: `archiso/profile/` holds the live image; `calamares/` the installer;
 `packages/` integrations; and `tests/` automated checks.
 
 ## Build the ISO
+
+Remember that building your own iso comes with its own inherent risk, since your not using a 
+verified release of Starch Lite. 
 
 Place the Linux Update Utility AppImage and SVG icon in `luu-input/` at the
 repository root. From that root, run:
