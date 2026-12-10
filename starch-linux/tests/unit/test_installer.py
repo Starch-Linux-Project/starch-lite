@@ -399,15 +399,17 @@ class InstallerSafety(unittest.TestCase):
             inputs = temporary / 'wallpapers'
             (inputs / 'landscapes').mkdir(parents=True)
             (inputs / 'landscapes/Starch_Night.PNG').write_bytes(b'png fixture')
+            (inputs / 'Starch_Night.PNG').write_bytes(b'other png')
+            (inputs / 'meridian.jpg').write_bytes(b'meridian')
             (inputs / 'notes.txt').write_text('not a wallpaper')
             stage.stage_wallpapers(fs, inputs)
-            packages = list((fs / 'usr/share/wallpapers').iterdir())
-            self.assertEqual(len(packages), 1)
-            package = packages[0]
-            image = package / 'contents/images/3840x2160.png'
-            self.assertEqual(image.read_bytes(), b'png fixture')
-            installed = fs / 'usr/share/starch-installer/target-overlay/usr/share/wallpapers' / package.name
-            self.assertEqual((installed / 'contents/images/3840x2160.png').read_bytes(), b'png fixture')
+            for root in (fs, fs / 'usr/share/starch-installer/target-overlay'):
+                folder = root / 'usr/share/backgrounds/starch'
+                self.assertEqual({p.name: p.read_bytes() for p in folder.iterdir()}, {
+                    'meridian.jpg': b'meridian', 'Starch_Night.PNG': b'other png',
+                    'landscapes%2FStarch_Night.PNG': b'png fixture',
+                })
+
     def test_evergreen_remains_available(self):
         spec = importlib.util.spec_from_file_location('stage_wallpapers', ROOT / 'scripts/build/stage-installer.py')
         stage = importlib.util.module_from_spec(spec)
@@ -419,7 +421,7 @@ class InstallerSafety(unittest.TestCase):
             inputs.mkdir()
             (inputs / 'wyxina-tree-8559118.jpg').write_bytes(b'evergreen fixture')
             stage.stage_wallpapers(fs, inputs)
-            default = fs / 'usr/share/wallpapers/Starch-Evergreen/contents/images/3840x2160.jpg'
+            default = fs / 'usr/share/backgrounds/starch/wyxina-tree-8559118.jpg'
             self.assertEqual(default.read_bytes(), b'evergreen fixture')
             installed = fs / 'usr/share/starch-installer/target-overlay' / default.relative_to(fs)
             self.assertEqual(installed.read_bytes(), default.read_bytes())
@@ -436,7 +438,7 @@ class InstallerSafety(unittest.TestCase):
             inputs.mkdir()
             (inputs / 'meridian.jpg').write_bytes(b'meridian fixture')
             stage.stage_wallpapers(fs, inputs)
-            default = fs / 'usr/share/wallpapers/Starch-Meridian/contents/images/3840x2160.jpg'
+            default = fs / 'usr/share/backgrounds/starch/meridian.jpg'
             self.assertEqual(default.read_bytes(), b'meridian fixture')
             installed = fs / 'usr/share/starch-installer/target-overlay' / default.relative_to(fs)
             self.assertEqual(installed.read_bytes(), default.read_bytes())

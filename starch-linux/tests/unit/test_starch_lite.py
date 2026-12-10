@@ -149,13 +149,13 @@ class LiteProfile(unittest.TestCase):
             self.assertFalse(config.getboolean('Seat:*', 'allow-guest'))
             config.read(root / 'etc/lightdm/slick-greeter.conf')
             self.assertEqual(config['Greeter']['background'],
-                             '/usr/share/wallpapers/Starch-Meridian/contents/images/3840x2160.jpg')
+                             '/usr/share/backgrounds/starch/meridian.jpg')
             self.assertFalse(config.getboolean('Greeter', 'draw-user-backgrounds'))
 
     def test_xfce_defaults_use_meridian_wallpaper(self):
         script = (ROOT / 'packages/starch-lite/integration/root/usr/lib/starch-lite/'
                   'xfce-defaults').read_text()
-        self.assertIn('/usr/share/wallpapers/Starch-Meridian/contents/images/3840x2160.jpg', script)
+        self.assertIn('/usr/share/backgrounds/starch/meridian.jpg', script)
 
     def test_lite_package_accepts_either_display_manager_provider(self):
         pkgbuild = (ROOT / 'packages/starch-lite/integration/PKGBUILD').read_text()

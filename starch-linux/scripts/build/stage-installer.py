@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Stage maintained installer inputs into a fresh archiso profile snapshot."""
 from pathlib import Path
-import hashlib
-import re
+from urllib.parse import quote
 import shutil
 import sys
 
@@ -15,8 +14,6 @@ LUU_FILES = {
 }
 
 WALLPAPER_SUFFIXES = {'.avif', '.bmp', '.gif', '.jpeg', '.jpg', '.jxl', '.png', '.svg', '.tif', '.tiff', '.webp'}
-EVERGREEN_SOURCE = 'wyxina-tree-8559118.jpg'
-MERIDIAN_SOURCE = 'meridian.jpg'
 
 
 def stage_wallpapers(fs, input_dir=None):
@@ -34,17 +31,11 @@ def stage_wallpapers(fs, input_dir=None):
     overlay = fs / 'usr/share/starch-installer/target-overlay'
     for source in images:
         relative = source.relative_to(input_dir).as_posix()
-        slug = re.sub(r'[^a-z0-9]+', '-', source.stem.lower()).strip('-') or 'wallpaper'
-        digest = hashlib.sha256(relative.encode()).hexdigest()[:8]
-        package_name = f'Starch-{slug}-{digest}'
-        if relative == EVERGREEN_SOURCE:
-            package_name = 'Starch-Evergreen'
-        elif relative == MERIDIAN_SOURCE:
-            package_name = 'Starch-Meridian'
-        image_name = f'3840x2160{source.suffix.lower()}'
+        # Xfce lists siblings of the selected image. Escape nested paths so
+        # identically named source images can share that one directory.
+        image_name = quote(relative, safe=' ._-')
         for root in (fs, overlay):
-            package = root / 'usr/share/wallpapers' / package_name
-            destination = package / 'contents/images' / image_name
+            destination = root / 'usr/share/backgrounds/starch' / image_name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
 
