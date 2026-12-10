@@ -1,20 +1,26 @@
 # Maintainer: Starch Lite project
 pkgname=starch-lite
 pkgver=0.2.2
-pkgrel=19
+pkgrel=21
 pkgdesc='Xfce and OpenRC integration for Starch Lite'
 arch=(x86_64)
 url='https://github.com/SethDoesTech/starch-linux'
-license=(GPL-3.0-or-later)
+license=(GPL-3.0-or-later GPL-3.0-only)
 depends=(openrc elogind elogind-openrc linux-zen mkinitcpio limine eukify egummiboot
          dbus-openrc networkmanager-openrc nftables-openrc bluez-openrc
          init-displaymanager syslog-ng-openrc artix-archlinux-support
          pipewire pipewire-pulse wireplumber pipewire-openrc pipewire-pulse-openrc
          wireplumber-openrc util-linux coreutils)
-source=(integration.tar.gz)
+_colloid=fe11342f37f124f1b29d44cf33e9a06053f4bba2
+makedepends=(sassc)
+source=(integration.tar.gz
+        "colloid-${_colloid}.tar.gz::https://codeload.github.com/vinceliuice/Colloid-gtk-theme/tar.gz/${_colloid}")
 # Filled by the build driver from the captured, maintained source tree.
-sha256sums=(INTEGRATION_SHA256)
+sha256sums=(INTEGRATION_SHA256 385d29fcf256b69891b3e43e81695c938b4ec3a46628fc4efbfbed06bd4c1520)
 
 package() {
     cp -a root/. "$pkgdir/"
+    cd "Colloid-gtk-theme-${_colloid}"
+    bash install.sh --dest "$pkgdir/usr/share/themes" --color dark --size standard --tweaks everforest
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/starch-lite/Colloid-COPYING"
 }

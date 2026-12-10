@@ -3,7 +3,7 @@ import hashlib
 import shutil
 from runtime import DATA, LOG, STATE, chroot, command, target
 from profiles import DESKTOP, LITE_PACKAGES, PROFILE, validate_selection, verified_bundle
-from repositories import prepare_lite_keyring
+from repositories import RANKED_CONFIG, prepare_lite_keyring
 import lite
 
 
@@ -12,7 +12,8 @@ def pacstrap(root, config_path, keyring_args, packages, attempts=3):
     argv = ['pacstrap', '-K', '-M', '-C', config_path, root, *keyring_args, *packages]
     for attempt in range(1, attempts + 1):
         try:
-            command(argv)
+            # Desktop users must be able to read the target package database.
+            command(argv, umask=0o022)
             return
         except RuntimeError:
             if attempt == attempts:
@@ -41,7 +42,7 @@ def run(gs):
             or selection.get('desktop') != DESKTOP):
         raise RuntimeError('The desktop or init profile changed after preflight.')
     packages = selection['packages']
-    config_path = DATA / 'pacman-lite.conf'
+    config_path = STATE / RANKED_CONFIG
     archives = verified_bundle(DATA / 'lite')
     if hashlib.sha256((DATA / 'lite/bundle.json').read_bytes()).hexdigest() != selection['lite_bundle_sha256']:
         raise RuntimeError('The Starch Lite bundle changed after preflight.')
@@ -66,7 +67,7 @@ def run(gs):
             'LocalFileSigLevel = Required', 'LocalFileSigLevel = Optional'))
         chroot(root, 'pacman', '--config', '/var/cache/starch-lite/pacman.conf',
                '-U', '--noconfirm', '--',
-               *['/var/cache/starch-lite/' + archive.name for archive in archives])
+               *['/var/cache/starch-lite/' + archive.name for archive in archives], umask=0o022)
         config.unlink()
     apply_defaults(root)
     manifests = root / 'var/log/starch-installer'

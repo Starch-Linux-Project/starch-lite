@@ -49,8 +49,9 @@ def configure(root):
         'user-session=starch-xfce\nsession-wrapper=/etc/lightdm/Xsession\n'
         'autologin-user=\nallow-guest=false\n')
     put(root, 'etc/lightdm/slick-greeter.conf',
-        '[Greeter]\nbackground=/usr/share/wallpapers/Starch-Evergreen/contents/images/3840x2160.jpg\n'
-        'draw-user-backgrounds=false\n')
+        '[Greeter]\nbackground=/usr/share/backgrounds/starch/meridian.jpg\n'
+        'draw-user-backgrounds=false\n'
+        'theme-name=Colloid-Dark-Everforest\nicon-theme-name=elementary\nfont-name=Noto Sans Mono 10\n')
     # Use Artix's maintained firewall service with Starch's existing rules.
     put(root, 'etc/conf.d/nftables',
         'NFTABLES_SAVE="/etc/nftables.conf"\nSAVE_ON_STOP="no"\n')

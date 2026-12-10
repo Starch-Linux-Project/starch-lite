@@ -1,4 +1,5 @@
 import re
+from desktop_defaults import validate_desktop_defaults
 from runtime import chroot, output, preserve_logs, read_manifest, target
 from profiles import KERNEL
 import lite
@@ -32,6 +33,9 @@ def run(gs):
     home = root / users[username][5].lstrip('/')
     if not home.is_dir() or home.stat().st_uid != int(users[username][2]):
         raise RuntimeError('Installed home ownership is incorrect.')
+    validate_desktop_defaults(root, home)
+    chroot(root, 'setpriv', '--reuid=' + users[username][2], '--regid=' + users[username][3],
+           '--init-groups', '--', 'pacman', '-Q', 'fastfetch', 'starch-lite')
     lite.validate_user_runlevels(root, home, int(users[username][2]), int(users[username][3]))
     shadow = {p[0]: p[1] for p in (line.split(':') for line in (root / 'etc/shadow').read_text().splitlines())}
     if not shadow.get(username) or shadow[username][0] in '!*' or not shadow['root'].startswith(('!', '*')):

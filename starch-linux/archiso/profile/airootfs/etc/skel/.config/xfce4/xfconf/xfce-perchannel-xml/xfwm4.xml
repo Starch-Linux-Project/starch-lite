@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="Colloid-Dark-Everforest"/>
+    <property name="title_font" type="string" value="Noto Sans Mono Bold 10"/>
+    <property name="use_compositing" type="bool" value="false"/>
+    <property name="tile_on_move" type="bool" value="true"/>
+    <property name="wrap_windows" type="bool" value="false"/>
+  </property>
+</channel>

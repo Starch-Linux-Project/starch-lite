@@ -8,10 +8,12 @@ users = {row.split(":")[0]: row.split(":") for row in (root / "etc/passwd").read
 assert users["liveuser"][6] == "/usr/bin/fish", "Live user missing or wrong shell"
 assert users["root"][6] == "/usr/bin/bash", "Root shell must be Bash"
 home = root / users["liveuser"][5].lstrip("/")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "installer"))
+from desktop_defaults import validate_desktop_defaults
+validate_desktop_defaults(root, home)
 assert home.is_dir() and home.stat().st_uid == int(users["liveuser"][2]), "Live home ownership incorrect"
 for path in ("usr/share/xsessions/xfce.desktop", "usr/bin/fish", "usr/bin/fastfetch",
-             "usr/bin/cosmic-term", "usr/bin/kdialog", "usr/bin/firefox", "usr/bin/thunar",
-             "usr/lib/qt6/plugins/platforminputcontexts/libqtvirtualkeyboardplugin.so",
+             "usr/bin/cosmic-term", "usr/bin/firefox", "usr/bin/thunar",
              "usr/lib/systemd/system/lightdm.service", "usr/lib/starch-lite/xfce-defaults",
              "etc/xdg/autostart/starch-xfce-defaults.desktop",
              "usr/share/xfce4/helpers/starch-cosmic-terminal.desktop"):
@@ -60,8 +62,7 @@ assert "preflight.run" in (root / "usr/lib/calamares/modules/starch-preflight/ma
 assert (root / "usr/share/starch-installer/lite/bundle.json").is_file(), "Missing verified Lite bundle"
 assert (root / "usr/local/bin/starch-install").stat().st_mode & 0o111, "Installer launcher is not executable"
 launcher = (root / "usr/local/bin/starch-install").read_text()
-assert "kdialog --title" in launcher and 'standard "Standard keyboard" on' in launcher and "unset QT_IM_MODULE" in launcher, "Installer has no standard-keyboard chooser default"
-assert "--on-screen-keyboard" in launcher and "export QT_IM_MODULE=qtvirtualkeyboard" in launcher, "Installer has no optional Qt Virtual Keyboard mode"
+assert "kdialog" not in launcher and "unset QT_IM_MODULE" in launcher, "Unexpected installer keyboard setup"
 shortcut = home / "Desktop/starch-install.desktop"
 assert shortcut.is_file() and not shortcut.is_symlink(), "Live desktop installer shortcut is missing"
 assert shortcut.stat().st_mode & 0o111, "Live desktop installer shortcut is not executable"

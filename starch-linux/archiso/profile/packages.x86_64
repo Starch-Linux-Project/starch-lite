@@ -157,6 +157,7 @@ pavucontrol
 xorg-server
 xorg-xrandr
 adwaita-icon-theme
+elementary-icon-theme
 gnome-themes-extra
 xdg-desktop-portal-gtk
 xdg-user-dirs
@@ -164,9 +165,7 @@ ristretto
 cosmic-text-editor
 gnome-calculator
 gnome-disk-utility
-qt6-virtualkeyboard
 cosmic-terminal
-kdialog
 fish
 fuse2
 mesa

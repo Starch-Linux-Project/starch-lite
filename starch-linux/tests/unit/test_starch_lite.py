@@ -47,7 +47,7 @@ def bundle(root):
         filename = f'{name}-1.0-1-x86_64.pkg.tar.zst'
         stream = io.BytesIO()
         with tarfile.open(fileobj=stream, mode='w') as archive:
-            data = f'pkgname = {name}\npkgver = 0.2.2-19\n'.encode()
+            data = f'pkgname = {name}\npkgver = 0.2.2-21\n'.encode()
             member = tarfile.TarInfo('.PKGINFO')
             member.size = len(data)
             archive.addfile(member, io.BytesIO(data))
@@ -82,7 +82,9 @@ class LiteProfile(unittest.TestCase):
                     ])
                     for repo in ('system', 'world', 'galaxy'):
                         self.assertEqual(query('-r', repo, 'Server'), [
+                            f'https://mirrors.lug.mtu.edu/artixlinux/{repo}/os/{os.uname().machine}',
                             f'https://mirrors.dotsrc.org/artix-linux/repos/{repo}/os/{os.uname().machine}',
+                            f'https://artix.wheaton.edu/repos/{repo}/os/{os.uname().machine}',
                         ])
 
     def test_openrc_validation_allows_only_intentionally_removed_gettys(self):
@@ -147,8 +149,13 @@ class LiteProfile(unittest.TestCase):
             self.assertFalse(config.getboolean('Seat:*', 'allow-guest'))
             config.read(root / 'etc/lightdm/slick-greeter.conf')
             self.assertEqual(config['Greeter']['background'],
-                             '/usr/share/wallpapers/Starch-Evergreen/contents/images/3840x2160.jpg')
+                             '/usr/share/backgrounds/starch/meridian.jpg')
             self.assertFalse(config.getboolean('Greeter', 'draw-user-backgrounds'))
+
+    def test_xfce_defaults_use_meridian_wallpaper(self):
+        script = (ROOT / 'packages/starch-lite/integration/root/usr/lib/starch-lite/'
+                  'xfce-defaults').read_text()
+        self.assertIn('/usr/share/backgrounds/starch/meridian.jpg', script)
 
     def test_lite_package_accepts_either_display_manager_provider(self):
         pkgbuild = (ROOT / 'packages/starch-lite/integration/PKGBUILD').read_text()
@@ -220,17 +227,42 @@ class LiteProfile(unittest.TestCase):
                  patch.object(preflight, 'read_manifest', return_value=packages), \
                  patch.object(preflight, 'microcode', return_value=[]), \
                  patch.object(preflight, 'select_packages', return_value=['vulkan-intel']), \
+                 patch.object(repositories, 'probe_mirror', return_value=0), \
+                 patch.object(repositories, 'LOG', state / 'log'), \
                  patch.object(preflight, 'prepare_lite_keyring', return_value=state / 'lite-gnupg') as trust, \
                  patch.object(preflight, 'command') as commands:
                 preflight.run(gs)
             sync = next(c.args[0] for c in commands.call_args_list if '-Sy' in c.args[0])
-            self.assertEqual(sync[sync.index('--config') + 1], config)
+            ranked = state / repositories.RANKED_CONFIG
+            self.assertEqual(sync[sync.index('--config') + 1], ranked)
+            self.assertEqual(ranked.read_bytes(), config.read_bytes())
             self.assertEqual(sync[sync.index('--gpgdir') + 1], state / 'lite-gnupg')
             trust.assert_called_once()
             selection = json.loads((state / 'selection.json').read_text())
+            self.assertEqual(selection['repositories_sha256'], hashlib.sha256(ranked.read_bytes()).hexdigest())
             self.assertEqual(gs.value('starchProfile'), selection['profile'])
             self.assertEqual((selection['profile'], selection['desktop']), ('lite-xfce', 'xfce'))
             self.assertEqual(selection['packages'], packages + ['vulkan-intel'])
+
+    def test_ranking_reorders_only_artix_and_retains_unavailable_mirrors(self):
+        template = ROOT / 'calamares/pacman-lite.conf'
+        with tempfile.TemporaryDirectory() as directory:
+            ranked = Path(directory) / 'ranked.conf'
+            def speed(server):
+                return {'artix.wheaton.edu': 500, 'mirrors.lug.mtu.edu': 100,
+                        'mirrors.dotsrc.org': 0}[server.split('/')[2]]
+            with patch.object(repositories, 'probe_mirror', side_effect=speed) as probe, \
+                 patch.object(repositories, 'LOG', Path(directory) / 'log'):
+                repositories.rank_lite_mirrors(template, ranked)
+            self.assertEqual(probe.call_count, 3)
+            source = template.read_text()
+            result = ranked.read_text()
+            self.assertEqual(source.split('[system]')[0], result.split('[system]')[0])
+            self.assertEqual(source.split('[extra]')[1], result.split('[extra]')[1])
+            for repo in ('system', 'world', 'galaxy'):
+                section = result.split(f'[{repo}]\n')[1].split('\n\n')[0]
+                self.assertEqual([line.split('/')[2] for line in section.splitlines()],
+                                 ['artix.wheaton.edu', 'mirrors.lug.mtu.edu', 'mirrors.dotsrc.org'])
 
     def test_lite_trust_never_populates_the_live_keyring(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(repositories, 'command') as commands:

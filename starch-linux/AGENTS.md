@@ -99,7 +99,7 @@ Preserve these boundaries unless the task explicitly changes them:
 | `calamares/modules/` | Module configuration, including erase-disk and display-manager behavior. |
 | `calamares/branding/starch/` | Installer branding, content, artwork, and stylesheet. |
 | `calamares/pacman.conf` | Dedicated Arch package build-root repository configuration. |
-| `calamares/pacman-lite.conf` | Lite target repository order and signature policy. |
+| `calamares/pacman-lite.conf` | Lite repository and signature policy template. Preflight ranks its Artix servers and bootstrap installs the hash-checked result. |
 | `manifests/minimal-packages.txt` | Installed package requests before hardware detection. |
 | `scripts/installer/` | Starch installer stages, validation, installation identity, and target configuration. |
 | `scripts/build/stage-installer.py` | Copies maintained sources into a generated profile and assembles target overlays. |
@@ -290,7 +290,7 @@ selection vendor-based and conservative for unknown input.
   `artix-arch-extra` and the expected `starch-lite` and `artix-keyring` entries.
 - Verify allowed package names, basenames, regular-file status, non-symlink
   inputs, and SHA-256 checksums before using a bundle. Inspect the actual Lite
-  archive identity (`0.2.2-19`) and reject retired desktop and audio/PAM payloads. Update the
+  archive identity (`0.2.2-21`) and reject retired desktop and audio/PAM payloads. Update the
   reviewed package version in `profiles.verify_lite_archive()` on package releases.
 - Preserve the pinned Artix keyring acquisition record and checksum.
 - Lite trust initialization is isolated; it must not populate or weaken the
@@ -339,9 +339,8 @@ The live installer launcher is
 Calamares on X11 using Qt's `xcb` backend, preserving `DISPLAY` and
 `XAUTHORITY`. LightDM automatically starts Xfce for the disposable live account.
 
-The launcher offers standard keyboard mode by default and an optional
-on-screen-keyboard mode for installer fields. Keep that choice scoped to the
-installer.
+The launcher opens Calamares directly with standard keyboard input.
+The installer branding starts Calamares fullscreen (frameless and maximized).
 Installed-system autologin must remain disabled and validated.
 
 ### Lite
@@ -598,7 +597,7 @@ coverage from a single successful default installation:
 - Correct kernel/init/display manager and absence of incompatible desktop state.
 - Account creation, authenticated login, screen locking, logout, and reboot.
 - Network, audio, portals, Flatpak configuration, and update-utility launch.
-- Keyboard mode and desktop on-screen-keyboard behavior where affected.
+- Direct installer launch and touchscreen navigation where affected.
 - Bootloader maintenance through the relevant update hooks and failure cases.
 
 Physical hardware remains necessary for GPU behavior, touch mapping, sensors,
@@ -620,7 +619,8 @@ entry directly, including the absolute icon path. Existing users can retain
 copied launcher entries; a new ISO does not repair their local panel state.
 Treat a panel icon issue separately from the AppImage's running-window icon.
 
-Wallpaper images are copied into the live root and target overlay. Read
+Wallpaper images are copied into the live root and target overlay. Meridian is
+the default Xfce and installed greeter background. Read
 `wallpapers/README.md` and the supported suffix set before adding formats.
 
 Original Starch software is GPL-3.0-or-later. The root `fastfetch-text` artwork
