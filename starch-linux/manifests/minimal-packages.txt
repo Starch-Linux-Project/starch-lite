@@ -89,6 +89,7 @@ xorg-xinput
 python-gobject
 libnotify
 adwaita-icon-theme
+elementary-icon-theme
 gnome-themes-extra
 polkit-gnome
 xdg-desktop-portal-gtk

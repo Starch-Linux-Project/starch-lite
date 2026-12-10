@@ -10,7 +10,7 @@ if [ ! -f "$config/xfce4-panel.xml" ]; then
     cp /usr/share/starch-lite/xfce-panel.xml "$config/xfce4-panel.xml"
 fi
 preserved=" "
-for channel in xsettings xfwm4 xfce4-session xfce4-desktop; do
+for channel in xfce4-session xfce4-desktop; do
     if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/xfce4/xfconf/xfce-perchannel-xml/$channel.xml" ]; then
         preserved="$preserved$channel "
     fi
@@ -24,12 +24,6 @@ set_default() {
         xfconf-query -c "$channel" -p "$property" -n -t "$type" -s "$value"
     fi
 }
-set_default xsettings /Net/ThemeName string Adwaita-dark
-set_default xsettings /Net/IconThemeName string Adwaita
-set_default xsettings /Gtk/EnableAnimations bool false
-set_default xfwm4 /general/use_compositing bool false
-set_default xfwm4 /general/tile_on_move bool true
-set_default xfwm4 /general/wrap_windows bool false
 set_default xfce4-session /general/SaveOnExit bool false
 set_default xfce4-session /compat/LaunchGNOME bool false
 set_default xfce4-session /compat/LaunchKDE bool false

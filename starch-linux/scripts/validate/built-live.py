@@ -8,6 +8,9 @@ users = {row.split(":")[0]: row.split(":") for row in (root / "etc/passwd").read
 assert users["liveuser"][6] == "/usr/bin/fish", "Live user missing or wrong shell"
 assert users["root"][6] == "/usr/bin/bash", "Root shell must be Bash"
 home = root / users["liveuser"][5].lstrip("/")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "installer"))
+from desktop_defaults import validate_desktop_defaults
+validate_desktop_defaults(root, home)
 assert home.is_dir() and home.stat().st_uid == int(users["liveuser"][2]), "Live home ownership incorrect"
 for path in ("usr/share/xsessions/xfce.desktop", "usr/bin/fish", "usr/bin/fastfetch",
              "usr/bin/cosmic-term", "usr/bin/firefox", "usr/bin/thunar",

@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 from graphics import select_packages
 from profiles import DESKTOP, PROFILE, verified_bundle
-from repositories import prepare_lite_keyring
+from repositories import RANKED_CONFIG, prepare_lite_keyring, rank_lite_mirrors
 from runtime import DATA, STATE, check_disk_tree, command, deactivate_disk, microcode, output, read_manifest, selected_disk
 
 
@@ -27,7 +27,8 @@ def run(gs):
     packages = read_manifest(DATA / 'minimal-packages.txt') + microcode(Path('/proc/cpuinfo').read_text())
     db = Path(tempfile.mkdtemp(prefix='sync-', dir=STATE))
     (db / 'local').mkdir()
-    config_path = DATA / 'pacman-lite.conf'
+    config_path = STATE / RANKED_CONFIG
+    rank_lite_mirrors(DATA / 'pacman-lite.conf', config_path)
     keyring_args = ['--gpgdir', prepare_lite_keyring(lite_archives, STATE)]
     args = ['pacman', '--config', config_path, *keyring_args, '--dbpath', db,
             '--logfile', STATE / 'pacman-preflight.log']

@@ -27,8 +27,19 @@ Upstream Artix PAM (`pambase`, LightDM and OpenRC) supplies `pam_elogind` and
 services across logins. Starch does not rewrite PAM or maintain an audio
 supervisor. Audio service updates arrive through normal Artix package updates.
 
-New images require `starch-lite 0.2.2-20` and bundle format 3. Old ISO images
+New images require `starch-lite 0.2.2-21` and bundle format 3. Old ISO images
 and installed systems do not change when source is rebuilt. See
 [existing-installation migration, rollback and VM checks](starch-lite-audio-migration.md).
 The implementation is verified offline; fresh-VM login, recovery and logout
 acceptance remain required before release.
+
+New Lite accounts use Noto Sans Mono, Elementary icons, and the Colloid Dark
+Everforest theme for GTK and Xfwm4. Xfce Appearance also selects matching window
+decorations when changing themes. Fastfetch reports Pacman packages and the
+combined system and user Flatpak application count.
+
+During installation, preflight compares HTTPS download speeds from three Artix
+mirrors using a sample of the system repository database. The installer records
+the measurements in `/var/log/starch-installer.log` and writes the resulting
+mirror order to the installed system's `/etc/pacman.conf`. Unresponsive mirrors
+remain available as fallbacks. If all probes fail, pacman uses the shipped order.

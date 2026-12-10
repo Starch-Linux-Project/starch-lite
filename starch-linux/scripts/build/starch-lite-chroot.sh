@@ -6,7 +6,7 @@ set -euo pipefail
 pacman-key --init
 pacman-key --populate archlinux
 pacman -Sy --noconfirm --needed archlinux-keyring
-pacman -Syu --noconfirm --needed base-devel
+pacman -Syu --noconfirm --needed base-devel sassc
 id builduser >/dev/null 2>&1 || useradd -m builduser
 build_dir=$(mktemp -d /build-starch-lite-XXXXXXXX)
 cp -a /starch/package/integration "$build_dir/"
@@ -21,11 +21,10 @@ recipe.write_text(recipe.read_text().replace('INTEGRATION_SHA256',
     hashlib.sha256((root / 'integration.tar.gz').read_bytes()).hexdigest()))
 PY
 chown -R builduser:builduser "$build_dir"
-# The package contains scripts/configuration only. Artix runtime dependencies
-# are resolved during installer preflight, not installed into this Arch root.
+# Preflight resolves Artix runtime dependencies. Only theme compilation needs sassc here.
 runuser -u builduser -- makepkg --dir "$build_dir/integration" --cleanbuild --noconfirm --nodeps
 find /starch/output -mindepth 1 -maxdepth 1 -type f -delete
 cp "$build_dir/integration/"starch-lite-*-x86_64.pkg.tar.zst /starch/output/
 mkdir -p /starch/output/sources
-cp "$build_dir/integration/integration.tar.gz" /starch/output/sources/
+cp "$build_dir/integration/integration.tar.gz" "$build_dir/integration/"colloid-*.tar.gz /starch/output/sources/
 pacman -Q > /starch/output/build-environment-packages.txt

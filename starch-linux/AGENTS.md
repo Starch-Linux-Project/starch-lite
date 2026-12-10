@@ -99,7 +99,7 @@ Preserve these boundaries unless the task explicitly changes them:
 | `calamares/modules/` | Module configuration, including erase-disk and display-manager behavior. |
 | `calamares/branding/starch/` | Installer branding, content, artwork, and stylesheet. |
 | `calamares/pacman.conf` | Dedicated Arch package build-root repository configuration. |
-| `calamares/pacman-lite.conf` | Lite target repository order and signature policy. |
+| `calamares/pacman-lite.conf` | Lite repository and signature policy template. Preflight ranks its Artix servers and bootstrap installs the hash-checked result. |
 | `manifests/minimal-packages.txt` | Installed package requests before hardware detection. |
 | `scripts/installer/` | Starch installer stages, validation, installation identity, and target configuration. |
 | `scripts/build/stage-installer.py` | Copies maintained sources into a generated profile and assembles target overlays. |
@@ -290,7 +290,7 @@ selection vendor-based and conservative for unknown input.
   `artix-arch-extra` and the expected `starch-lite` and `artix-keyring` entries.
 - Verify allowed package names, basenames, regular-file status, non-symlink
   inputs, and SHA-256 checksums before using a bundle. Inspect the actual Lite
-  archive identity (`0.2.2-20`) and reject retired desktop and audio/PAM payloads. Update the
+  archive identity (`0.2.2-21`) and reject retired desktop and audio/PAM payloads. Update the
   reviewed package version in `profiles.verify_lite_archive()` on package releases.
 - Preserve the pinned Artix keyring acquisition record and checksum.
 - Lite trust initialization is isolated; it must not populate or weaken the

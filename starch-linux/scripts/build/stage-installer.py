@@ -138,7 +138,10 @@ def stage(profile, luu_input=None, wallpaper_input=None, lite_input=None):
             f'def run():\n    return run_stage("{name}", libcalamares.globalstorage, {entrypoint})\n')
     overlay = data / 'target-overlay'
     # Copy the target defaults explicitly to keep live credentials and services out.
+    channels = 'etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml'
     for relative in ('etc/nftables.conf', 'etc/fastfetch/config.jsonc',
+                     'etc/fonts/conf.d/59-starch-lite-fonts.conf',
+                     f'{channels}/xsettings.xml', f'{channels}/xfwm4.xml',
                      'usr/share/starch/fastfetch-text', 'usr/share/starch/splash-starch.bmp'):
         destination = overlay / relative
         destination.parent.mkdir(parents=True, exist_ok=True)

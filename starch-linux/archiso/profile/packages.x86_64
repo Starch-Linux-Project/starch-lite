@@ -157,6 +157,7 @@ pavucontrol
 xorg-server
 xorg-xrandr
 adwaita-icon-theme
+elementary-icon-theme
 gnome-themes-extra
 xdg-desktop-portal-gtk
 xdg-user-dirs

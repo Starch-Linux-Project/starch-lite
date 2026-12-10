@@ -107,6 +107,11 @@ cp -a -- "$LUU_INPUT" "$run_dir/luu-input"
 cp -a -- "$REPO_ROOT/wallpapers" "$run_dir/wallpapers"
 python3 "$REPO_ROOT/scripts/build/stage-installer.py" "$run_dir/profile" "$run_dir/luu-input" "$run_dir/wallpapers"
 cp -a -- "$REPO_ROOT/build/calamares/repo" "$run_dir/installer-repo"
+# Share the packaged GTK and Xfwm4 assets with the Arch live environment.
+live_root="$run_dir/profile/airootfs"
+bsdtar -xf "$live_root"/usr/share/starch-installer/lite/starch-lite-*.pkg.tar.zst \
+    -C "$live_root" usr/share/themes usr/share/licenses/starch-lite/Colloid-COPYING \
+    usr/share/glib-2.0/schemas/90_starch_lite.gschema.override
 printf '\ncalamares-starch\n' >>"$run_dir/profile/packages.x86_64"
 printf '\n[starch]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$run_dir/installer-repo" >>"$run_dir/profile/pacman.conf"
 # Rootless pacstrap cannot write to the host's root-owned GPGDir. Build a

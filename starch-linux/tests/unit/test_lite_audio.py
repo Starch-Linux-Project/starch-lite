@@ -162,10 +162,10 @@ class UpstreamAudio(unittest.TestCase):
                 self.assertNotEqual(p.name, 'starch-audio.desktop')
 
     def test_archive_rejects_old_version_and_removed_payload_even_with_new_identity(self):
-        for version, stale in [('0.2.2-19', None), ('0.2.2-20', 'usr/lib/starch-lite/audio-session'),
-                               ('0.2.2-20', 'usr/share/starch-lite/xfce-config/autostart/starch-audio.desktop'),
-                               ('0.2.2-20', 'usr/lib/starch-lite/plasma-session'),
-                               ('0.2.2-20', None)]:
+        for version, stale in [('0.2.2-20', None), ('0.2.2-21', 'usr/lib/starch-lite/audio-session'),
+                               ('0.2.2-21', 'usr/share/starch-lite/xfce-config/autostart/starch-audio.desktop'),
+                               ('0.2.2-21', 'usr/lib/starch-lite/plasma-session'),
+                               ('0.2.2-21', None)]:
             with self.subTest(version=version, stale=stale), tempfile.TemporaryDirectory() as directory:
                 path = Path(directory) / 'starch-lite.pkg.tar'
                 with tarfile.open(path, 'w') as archive:
@@ -175,7 +175,7 @@ class UpstreamAudio(unittest.TestCase):
                     archive.addfile(info, io.BytesIO(data))
                     if stale:
                         archive.addfile(tarfile.TarInfo(stale))
-                if version != '0.2.2-20' or stale:
+                if version != '0.2.2-21' or stale:
                     with self.assertRaises(RuntimeError):
                         profiles.verify_lite_archive(path)
                 else:

@@ -26,6 +26,8 @@ class InstallerSafety(unittest.TestCase):
              patch.object(bootstrap, 'LOG', Path(directory) / 'installer.log'):
             bootstrap.pacstrap(Path(directory), Path('/pacman.conf'), [], ['base'])
         self.assertEqual(command.call_count, 2)
+        for attempt in command.call_args_list:
+            self.assertEqual(attempt.kwargs['umask'], 0o022)
 
     def test_installer_presentation_is_branded_and_erase_is_initial(self):
         branding = yaml.safe_load((ROOT / 'calamares/branding/starch/branding.desc').read_text())
@@ -346,6 +348,10 @@ class InstallerSafety(unittest.TestCase):
             panel = fs / 'etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml'
             self.assertIn('thunar.desktop', panel.read_text())
             overlay = profile / 'airootfs/usr/share/starch-installer/target-overlay'
+            channels = 'etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml'
+            for relative in (f'{channels}/xsettings.xml', f'{channels}/xfwm4.xml',
+                             'etc/fonts/conf.d/59-starch-lite-fonts.conf', 'etc/fastfetch/config.jsonc'):
+                self.assertEqual((overlay / relative).read_bytes(), (fs / relative).read_bytes())
             for path in ('etc/passwd', 'etc/shadow', 'etc/sudoers.d/10-starch-live', 'etc/starch-live',
                          'etc/systemd/system', 'etc/NetworkManager', 'home/liveuser',
                          'etc/systemd/sleep.conf.d', 'etc/skel/.config/kscreenlockerrc',

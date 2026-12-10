@@ -20,7 +20,11 @@
     "os",
     "kernel",
     "uptime",
-    "packages",
+    {
+      "type": "packages",
+      "disabled": [],
+      "format": "{pacman} (pacman), {flatpak-all} (flatpak)"
+    },
     "shell",
     "display",
     "de",
