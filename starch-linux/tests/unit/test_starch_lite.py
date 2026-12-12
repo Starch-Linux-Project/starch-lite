@@ -144,7 +144,12 @@ class LiteProfile(unittest.TestCase):
             self.assertEqual(config['LightDM']['sessions-directory'], '/usr/share/starch-lite/xsessions')
             self.assertEqual(config['Seat:*']['greeter-session'], 'lightdm-slick-greeter')
             self.assertEqual(config['Seat:*']['user-session'], 'starch-xfce')
-            self.assertEqual(config['Seat:*']['session-wrapper'], '/etc/lightdm/Xsession')
+            wrapper = config['Seat:*']['session-wrapper']
+            self.assertEqual(wrapper, '/etc/lightdm/starch-xsession')
+            script = root / wrapper.lstrip('/')
+            self.assertEqual(script.stat().st_mode & 0o777, 0o755)
+            self.assertEqual(script.read_text(), '#!/bin/sh\n'
+                             'exec /usr/bin/dbus-run-session -- /etc/lightdm/Xsession "$@"\n')
             self.assertEqual(config['Seat:*']['autologin-user'], '')
             self.assertFalse(config.getboolean('Seat:*', 'allow-guest'))
             config.read(root / 'etc/lightdm/slick-greeter.conf')

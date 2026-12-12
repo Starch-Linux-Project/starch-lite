@@ -197,6 +197,19 @@ def selected_disk(gs):
     return disk
 
 
+def boot_partition(partitions, mountpoint):
+    matches = [p for p in partitions if p.get('mountPoint') == mountpoint]
+    if len(matches) != 1:
+        raise RuntimeError(f'Expected one partition at {mountpoint}, found {len(matches)}.')
+    partition = matches[0]
+    # Match Calamares mount/fstab normalization. The kernel's vfat name
+    # alone cannot distinguish FAT16 from FAT32.
+    fs = partition.get('fs')
+    if not isinstance(fs, str) or fs.lower() not in ('fat32', 'vfat'):
+        raise RuntimeError(f'Expected FAT32 at {mountpoint}, Calamares reported {fs!r}.')
+    return partition['device']
+
+
 def target(gs):
     require_live()
     value = gs.value('rootMountPoint')
@@ -228,27 +241,23 @@ def target(gs):
     if mounted != expected:
         raise RuntimeError('The mounted root does not match the selected partition.')
     if gs.value('firmwareType') == 'efi':
-        esps = [p for p in partitions if p.get('mountPoint') == '/boot/efi']
-        if len(esps) != 1 or esps[0].get('fs') != 'fat32':
-            raise RuntimeError('Expected one FAT32 EFI partition on the selected disk.')
-        parents = output(['lsblk', '-s', '-n', '-p', '-o', 'PATH', '--', esps[0]['device']]).splitlines()
-        if disk not in parents or not (root / 'boot/efi').is_mount():
-            raise RuntimeError('EFI partition is not mounted on the selected disk.')
-        if output(['findmnt', '-n', '-o', 'MAJ:MIN', '--mountpoint', root / 'boot/efi']) != output(['lsblk', '-d', '-n', '-o', 'MAJ:MIN', '--', esps[0]['device']]):
-            raise RuntimeError('Mounted EFI partition differs from the selected partition.')
+        mountpoint = '/boot/efi'
     else:
         boot = gs.value('bootLoader') or {}
         if boot.get('installPath') != disk:
             raise RuntimeError('The bootloader must install to the selected disk.')
-        boots = [p for p in partitions if p.get('mountPoint') == '/boot']
-        if len(boots) != 1 or boots[0].get('fs') != 'fat32':
-            raise RuntimeError('Expected one FAT32 BIOS /boot partition.')
-        boot_device = boots[0]['device']
-        parents = output(['lsblk', '-s', '-n', '-p', '-o', 'PATH', '--', boot_device]).splitlines()
-        if disk not in parents or not (root / 'boot').is_mount():
-            raise RuntimeError('BIOS /boot is not mounted on the selected disk.')
-        if output(['findmnt', '-n', '-o', 'MAJ:MIN', '--mountpoint', root / 'boot']) != output(['lsblk', '-d', '-n', '-o', 'MAJ:MIN', '--', boot_device]):
-            raise RuntimeError('Mounted BIOS /boot differs from the selected partition.')
+        mountpoint = '/boot'
+    boot_device = boot_partition(partitions, mountpoint)
+    boot_path = root / mountpoint.lstrip('/')
+    parents = output(['lsblk', '-s', '-n', '-p', '-o', 'PATH', '--', boot_device]).splitlines()
+    if disk not in parents or not boot_path.is_mount():
+        raise RuntimeError(f'{mountpoint} is not mounted on the selected disk.')
+    mounted = output(['findmnt', '-n', '-o', 'MAJ:MIN', '--mountpoint', boot_path])
+    if mounted != output(['lsblk', '-d', '-n', '-o', 'MAJ:MIN', '--', boot_device]):
+        raise RuntimeError(f'Mounted {mountpoint} differs from the selected partition.')
+    version = output(['blkid', '-p', '-s', 'VERSION', '-o', 'value', '--', boot_device])
+    if version != 'FAT32':
+        raise RuntimeError(f'Expected FAT32 at {mountpoint}, blkid reported {version!r}.')
     return root
 
 
@@ -285,5 +294,5 @@ def run_stage(name, gs, function):
     except Exception as error:
         with LOG.open('a') as log:
             log.write(f'FAILED: {error}\n')
-        return (f'Starch Lite: {name} failed', html.escape(str(error)) + '<br/>Installation did not complete. Log: /var/log/starch-installer.log')
+        return (f'Starch Lite: {name} failed', html.escape(str(error)) + '\nInstallation did not complete. Log: /var/log/starch-installer.log')
     return None

@@ -133,6 +133,7 @@ def stage(profile, luu_input=None, wallpaper_input=None, lite_input=None):
     for relative in ('etc/nftables.conf', 'etc/fastfetch/config.jsonc',
                      'etc/fonts/conf.d/59-starch-lite-fonts.conf',
                      f'{channels}/xsettings.xml', f'{channels}/xfwm4.xml',
+                     f'{channels}/xfce4-keyboard-shortcuts.xml',
                      'usr/share/starch/fastfetch-text', 'usr/share/starch/splash-starch.bmp'):
         destination = overlay / relative
         destination.parent.mkdir(parents=True, exist_ok=True)

@@ -54,31 +54,39 @@ class SharedStorageSafety(unittest.TestCase):
 
 class BiosMountSafety(unittest.TestCase):
     def test_bios_boot_must_be_fat32_mounted_and_on_selected_disk(self):
-        for failure in (None, 'missing', 'ext4', 'other-disk', 'wrong-mount', 'unmounted'):
-            with self.subTest(failure=failure), tempfile.TemporaryDirectory(prefix='calamares-root-') as directory:
+        cases = ('fat32', 'FAT32', 'vfat', 'missing', 'duplicate', 'ext4', 'fat16',
+                 'wrong-version', 'other-disk', 'wrong-mount', 'unmounted')
+        for firmware, failure in ((fw, case) for fw in ('efi', 'bios') for case in cases):
+            with self.subTest(firmware=firmware, case=failure), tempfile.TemporaryDirectory(prefix='calamares-root-') as directory:
                 root = Path(directory)
                 (root / 'selection.json').write_text(json.dumps({'disk': '/dev/vda', 'profile': 'lite-xfce', 'desktop': 'xfce'}))
-                boot = {'mountPoint': '/boot', 'fs': 'ext4' if failure == 'ext4' else 'fat32',
-                        'device': '/dev/vda2'}
-                values = {'starchProfile': 'lite-xfce', 'rootMountPoint': directory, 'firmwareType': 'bios',
+                mountpoint = '/boot/efi' if firmware == 'efi' else '/boot'
+                boot_path = root / mountpoint.lstrip('/')
+                fs = failure if failure in ('fat32', 'FAT32', 'ext4', 'fat16') else 'vfat'
+                boot = {'mountPoint': mountpoint, 'fs': fs, 'device': '/dev/vda2'}
+                count = {'missing': 0, 'duplicate': 2}.get(failure, 1)
+                values = {'starchProfile': 'lite-xfce', 'rootMountPoint': directory, 'firmwareType': firmware,
                           'bootLoader': {'installPath': '/dev/vda'},
                           'partitions': [{'mountPoint': '/', 'fs': 'ext4', 'device': '/dev/vda3'}]
-                                        + ([] if failure == 'missing' else [boot])}
+                                        + [boot] * count}
                 class GS:
                     def value(self, key):
                         return values.get(key)
                 def output(argv):
+                    if argv[0] == 'blkid':
+                        self.assertEqual(argv[-1], '/dev/vda2')
+                        return 'FAT16' if failure == 'wrong-version' else 'FAT32'
                     if 'PATH' in argv:
                         return '/dev/vdb' if failure == 'other-disk' and argv[-1] == '/dev/vda2' else '/dev/vda'
-                    if argv[-1] in ('/dev/vda2', root / 'boot'):
-                        return '254:9' if failure == 'wrong-mount' and argv[-1] == root / 'boot' else '254:2'
+                    if argv[-1] in ('/dev/vda2', boot_path):
+                        return '254:9' if failure == 'wrong-mount' and argv[-1] == boot_path else '254:2'
                     return '254:3'
                 def is_mount(path):
-                    return not (failure == 'unmounted' and path == root / 'boot')
+                    return not (failure == 'unmounted' and path == boot_path)
                 with patch.object(runtime, 'require_live'), patch.object(runtime, 'STATE', root), \
                      patch.object(runtime, 'selected_disk', return_value='/dev/vda'), \
                      patch.object(runtime, 'output', side_effect=output), patch.object(Path, 'is_mount', is_mount):
-                    if failure:
+                    if failure not in ('fat32', 'FAT32', 'vfat'):
                         with self.assertRaises(RuntimeError):
                             runtime.target(GS())
                     else:

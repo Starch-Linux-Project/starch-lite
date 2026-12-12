@@ -3,6 +3,7 @@
 import configparser
 import pathlib
 import sys
+from calamares_linkage import check_kpmcore
 root = pathlib.Path(sys.argv[1])
 users = {row.split(":")[0]: row.split(":") for row in (root / "etc/passwd").read_text().splitlines()}
 assert users["liveuser"][6] == "/usr/bin/fish", "Live user missing or wrong shell"
@@ -74,4 +75,5 @@ autostart.read(root / "etc/xdg/autostart/starch-trust-installer.desktop")
 assert autostart["Desktop Entry"]["Exec"] == trust_helper, "Launcher trust helper is not started at login"
 partition_modules = list((root / "usr/lib/calamares/modules/partition").glob("*.so"))
 assert len(partition_modules) == 1 and b"Starch erase target:" in partition_modules[0].read_bytes(), "Calamares partition safety patch is missing"
+check_kpmcore(root, partition_modules[0])
 print("Built installer filesystem validation passed")

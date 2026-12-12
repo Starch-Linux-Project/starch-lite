@@ -22,6 +22,20 @@ def values(node):
 
 
 class XfcePanel(unittest.TestCase):
+    def test_keyboard_shortcuts_match_whisker_desktop(self):
+        path = USER_PANEL.with_name('xfce4-keyboard-shortcuts.xml')
+        channel = ET.parse(ROOT / 'archiso/profile/airootfs/etc/skel' / path).getroot()
+        custom = prop(prop(channel, 'commands'), 'custom')
+        self.assertEqual(prop(custom, 'override').get('value'), 'true')
+        bindings = {p.get('name'): p.get('value') for p in custom if p.get('type') == 'string'}
+        self.assertEqual(bindings['Super_L'], 'xfce4-popup-whiskermenu')
+        self.assertEqual(bindings['<Super>e'], 'thunar')
+        self.assertEqual(bindings['<Super>p'], 'xfce4-display-settings --minimal')
+        self.assertIsNone(prop(channel, 'xfwm4'))
+        for key in ('<Alt>F2', '<Alt>F3', '<Super>r', '<Primary><Alt>Escape',
+                    '<Alt><Super>s', 'XF86Mail'):
+            self.assertNotIn(key, bindings)
+
     def setUp(self):
         self.channel = ET.parse(PANEL).getroot()
         self.panels = prop(self.channel, 'panels')
