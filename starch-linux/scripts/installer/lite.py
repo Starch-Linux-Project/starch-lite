@@ -6,6 +6,11 @@ import shutil
 
 from runtime import chroot, output, put
 
+SESSION_WRAPPER = '/etc/lightdm/starch-xsession'
+SESSION_SCRIPT = """#!/bin/sh
+exec /usr/bin/dbus-run-session -- /etc/lightdm/Xsession "$@"
+"""
+
 SERVICES = {
     'sysinit': ('starch-banner', 'udev', 'udev-trigger', 'cgroups'),
     'boot': ('sysctl', 'esysusers', 'etmpfiles-setup', 'elogind', 'agetty.tty2'),
@@ -38,7 +43,10 @@ def configure(root):
         raise RuntimeError('Missing console keymap for OpenRC.')
     put(root, 'etc/conf.d/keymaps', f'keymap="{keymap[1]}"\n')
     put(root, 'etc/conf.d/hwclock', 'clock="UTC"\n')
-    # Keep the native Xfce launcher and Artix LightDM session wrapper.
+    # Start the bus inside the LightDM PAM session before Xsession's
+    # 80-dbus.sh can select the longer-lived OpenRC audio bus. This also
+    # covers GVfs reactivation after a crash, without racing an autostart.
+    put(root, SESSION_WRAPPER.lstrip('/'), SESSION_SCRIPT, 0o755)
     shutil.copyfile(root / 'usr/share/xsessions/xfce.desktop',
                     root / 'usr/share/starch-lite/xsessions/starch-xfce.desktop')
     shutil.copytree(root / 'usr/share/starch-lite/xfce-config', root / 'etc/xdg',
@@ -46,7 +54,7 @@ def configure(root):
     put(root, 'etc/lightdm/lightdm.conf',
         '[LightDM]\nsessions-directory=/usr/share/starch-lite/xsessions\n'
         '\n[Seat:*]\ngreeter-session=lightdm-slick-greeter\n'
-        'user-session=starch-xfce\nsession-wrapper=/etc/lightdm/Xsession\n'
+        f'user-session=starch-xfce\nsession-wrapper={SESSION_WRAPPER}\n'
         'autologin-user=\nallow-guest=false\n')
     put(root, 'etc/lightdm/slick-greeter.conf',
         '[Greeter]\nbackground=/usr/share/backgrounds/starch/meridian.jpg\n'
@@ -93,18 +101,22 @@ def validate_openrc_files(root):
 
 
 def validate(root):
-    for path in ('/usr/bin/startxfce4', '/usr/bin/Xorg', '/usr/bin/Thunar',
+    for path in (SESSION_WRAPPER, '/etc/lightdm/Xsession', '/usr/bin/dbus-run-session',
+                 '/usr/lib/gvfs-udisks2-volume-monitor', '/usr/bin/udisksctl',
+                 '/usr/bin/startxfce4', '/usr/bin/Xorg', '/usr/bin/Thunar',
                  '/usr/bin/xfce4-screensaver', '/usr/bin/nm-applet',
                  '/usr/bin/xfce4-session',
                  '/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1'):
         chroot(root, 'test', '-x', path)
+    if (root / SESSION_WRAPPER.lstrip('/')).read_text() != SESSION_SCRIPT:
+        raise RuntimeError('Incorrect Lite LightDM session wrapper.')
     config = configparser.ConfigParser()
     config.read(root / 'etc/lightdm/lightdm.conf')
     for section, key, expected in (
             ('LightDM', 'sessions-directory', '/usr/share/starch-lite/xsessions'),
             ('Seat:*', 'greeter-session', 'lightdm-slick-greeter'),
             ('Seat:*', 'user-session', 'starch-xfce'),
-            ('Seat:*', 'session-wrapper', '/etc/lightdm/Xsession'),
+            ('Seat:*', 'session-wrapper', SESSION_WRAPPER),
             ('Seat:*', 'autologin-user', ''),
             ('Seat:*', 'allow-guest', 'false')):
         if config.get(section, key, fallback=None) != expected:

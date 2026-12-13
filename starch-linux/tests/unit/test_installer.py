@@ -350,6 +350,7 @@ class InstallerSafety(unittest.TestCase):
             overlay = profile / 'airootfs/usr/share/starch-installer/target-overlay'
             channels = 'etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml'
             for relative in (f'{channels}/xsettings.xml', f'{channels}/xfwm4.xml',
+                             f'{channels}/xfce4-keyboard-shortcuts.xml',
                              'etc/fonts/conf.d/59-starch-lite-fonts.conf', 'etc/fastfetch/config.jsonc'):
                 self.assertEqual((overlay / relative).read_bytes(), (fs / relative).read_bytes())
             for path in ('etc/passwd', 'etc/shadow', 'etc/sudoers.d/10-starch-live', 'etc/starch-live',

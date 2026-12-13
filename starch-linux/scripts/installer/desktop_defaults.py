@@ -13,6 +13,8 @@ def validate_desktop_defaults(root, home):
             raise RuntimeError(f'Missing icon theme: {name}')
     channels = '.config/xfce4/xfconf/xfce-perchannel-xml'
     for channel, values in {
+        'xfce4-keyboard-shortcuts': {'commands/custom/override': 'true',
+                                    'commands/custom/Super_L': 'xfce4-popup-whiskermenu'},
         'xsettings': {'Net/ThemeName': theme, 'Net/IconThemeName': 'elementary',
                       'Gtk/FontName': 'Noto Sans Mono 10', 'Xfce/SyncThemes': 'true'},
         'xfwm4': {'general/theme': theme, 'general/title_font': 'Noto Sans Mono Bold 10'},

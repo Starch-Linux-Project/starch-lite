@@ -1,13 +1,33 @@
 import configparser
 import json
 import pathlib
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PROFILE = ROOT / "archiso/profile"
 FS = PROFILE / "airootfs"
 
 class LiveProfile(unittest.TestCase):
+    def test_installer_requires_matching_kpmcore_in_live_image(self):
+        with patch.object(sys, 'path', [str(ROOT / 'scripts/validate'), *sys.path]):
+            from calamares_linkage import check_kpmcore
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            lib = root / 'usr/lib'
+            lib.mkdir(parents=True)
+            (lib / 'libkpmcore.so.14').touch()
+            current = '(NEEDED) Shared library: [libkpmcore.so.14]'
+            stale = '(NEEDED) Shared library: [libkpmcore.so.13]'
+            with patch('calamares_linkage.subprocess.check_output',
+                       side_effect=[current, current, stale, current, stale]):
+                check_kpmcore(root, lib / 'partition.so')
+                for binary in ('libcalamares.so', 'partition.so'):
+                    with self.assertRaisesRegex(RuntimeError, binary + ' requires libkpmcore.so.13'):
+                        check_kpmcore(root, lib / 'partition.so')
+
     def test_starch_identity_is_consistent(self):
         profiledef = (PROFILE / "profiledef.sh").read_text()
         self.assertIn('iso_name="starch-lite"', profiledef)

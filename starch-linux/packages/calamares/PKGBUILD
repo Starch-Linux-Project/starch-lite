@@ -2,14 +2,14 @@
 
 pkgname=calamares-starch
 pkgver=3.3.14
-pkgrel=18
+pkgrel=19
 pkgdesc='Qt 6 system installer framework, reduced for Starch Lite'
 arch=(x86_64)
 url='https://calamares.io/'
 license=(GPL-3.0-or-later)
 depends=(
     kcoreaddons
-    kpmcore
+    'kpmcore>=26.12.0'
     libpwquality
     parted
     polkit-qt6

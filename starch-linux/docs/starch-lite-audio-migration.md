@@ -157,9 +157,11 @@ pactl list short sinks
 pactl list short sources
 ```
 
-Expected: the runtime directory belongs to the user and has mode 0700; D-Bus
-uses `unix:path=$XDG_RUNTIME_DIR/bus`; elogind lists the graphical session; all
-four user services report started. There must be no Starch supervisor process,
+The runtime directory should belong to the user with mode 0700. OpenRC audio
+services use `unix:path=$XDG_RUNTIME_DIR/bus`. On fresh installs LightDM starts
+a separate bus for each graphical login, so the terminal should show a different
+address. Check that elogind lists the graphical session and all four OpenRC
+user services report started. There must be no Starch supervisor process,
 file or obsolete autostart. PipeWire and WirePlumber must have upstream
 `supervise-daemon` parents in the process tree. Pulse compatibility may appear
 as `pipewire -c pipewire-pulse.conf`, rather than a process named `pipewire-pulse`.

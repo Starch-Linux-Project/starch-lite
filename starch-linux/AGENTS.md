@@ -334,6 +334,9 @@ changing distribution naming or release information.
 ### Live Xfce and installer launch
 
 The live Xfce session registers trust for the shipped installer shortcut at login.
+The live skeleton's `xfce4-keyboard-shortcuts.xml` is also staged into the
+target skeleton. It sets application shortcuts, including left Super for
+Whisker, and leaves window management bindings to Xfwm.
 The live installer launcher is
 `archiso/profile/airootfs/usr/local/bin/starch-install`. It launches elevated
 Calamares on X11 using Qt's `xcb` backend, preserving `DISPLAY` and
@@ -582,7 +585,10 @@ A successful launch does not prove a successful installation.
 `build.sh` invokes `scripts/validate/built-live.py` against the assembled
 `airootfs`, within the appropriate namespace for a rootless build. This checks
 files, permissions, service links, desktop defaults, installer artifacts, and
-patch presence without executing the image. It is not a VM boot test.
+patch presence without executing the image. Host `readelf` checks the KPMcore
+library required by Calamares and its partition module against the live root.
+If the library version is missing, rebuild with `scripts/build/calamares.sh --build`
+before rebuilding the ISO. This check does not boot a VM.
 
 ### VM and hardware acceptance
 

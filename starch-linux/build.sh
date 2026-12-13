@@ -11,7 +11,7 @@ if (( $# != 1 )) || [[ $1 != --check && $1 != --build && $1 != --compile ]]; the
     exit 2
 fi
 failed=0
-for tool in mkarchiso pacman pacman-key gpgconf realpath df mountpoint python3 sha256sum tee; do
+for tool in mkarchiso pacman pacman-key gpgconf realpath df mountpoint python3 readelf sha256sum tee; do
     if ! command -v "$tool" >/dev/null; then echo "Missing tool: $tool" >&2; failed=1; fi
 done
 for name in work cache logs; do
