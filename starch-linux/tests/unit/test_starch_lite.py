@@ -222,7 +222,7 @@ class LiteProfile(unittest.TestCase):
             bundle(state / 'lite')
             config = state / 'pacman-lite.conf'
             config.write_text((ROOT / 'calamares' / config.name).read_text())
-            gs = Storage(starchProfile='obsolete', firmwareType='efi',
+            gs = Storage(starchProfile='obsolete', firmwareType='efi', starchLowMemory=True,
                          partitionChoices={'install': 'erase', 'swap': 'none'})
             packages = preflight.read_manifest(ROOT / 'manifests/minimal-packages.txt')
             with patch.object(preflight, 'DATA', state), patch.object(preflight, 'STATE', state), \
@@ -235,6 +235,7 @@ class LiteProfile(unittest.TestCase):
                  patch.object(repositories, 'probe_mirror', return_value=0), \
                  patch.object(repositories, 'LOG', state / 'log'), \
                  patch.object(preflight, 'prepare_lite_keyring', return_value=state / 'lite-gnupg') as trust, \
+                 patch.object(preflight, 'resolve_and_retain') as resolve, \
                  patch.object(preflight, 'command') as commands:
                 preflight.run(gs)
             sync = next(c.args[0] for c in commands.call_args_list if '-Sy' in c.args[0])
@@ -243,8 +244,10 @@ class LiteProfile(unittest.TestCase):
             self.assertEqual(ranked.read_bytes(), config.read_bytes())
             self.assertEqual(sync[sync.index('--gpgdir') + 1], state / 'lite-gnupg')
             trust.assert_called_once()
+            self.assertTrue(resolve.call_args.kwargs['low_memory'])
             selection = json.loads((state / 'selection.json').read_text())
             self.assertEqual(selection['repositories_sha256'], hashlib.sha256(ranked.read_bytes()).hexdigest())
+            self.assertTrue(selection['low_memory'])
             self.assertEqual(gs.value('starchProfile'), selection['profile'])
             self.assertEqual((selection['profile'], selection['desktop']), ('lite-xfce', 'xfce'))
             self.assertEqual(selection['packages'], packages + ['vulkan-intel'])

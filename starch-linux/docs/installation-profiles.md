@@ -12,6 +12,21 @@ Repository priority is Artix `system`, `world`, and `galaxy`, followed by Arch
 Artix's OpenRC user services for PipeWire and WirePlumber. A recovery text login
 is available with **Ctrl+Alt+F2**.
 
+The installer automatically enables **Low-memory mode** on computers with
+2 GiB of RAM or less. The warning on the Welcome page explains the risk
+and allows installation to continue.
+
+Both modes resolve package versions before partitioning and verify package
+checksums and signatures before installation.
+
+- With low-memory mode enabled, the installer **erases the disk before
+  downloading system packages** to temporary space on the new root filesystem.
+  A network failure or a package disappearing from a mirror can leave the disk
+  unbootable. Stay connected throughout installation.
+- With the mode disabled, system packages download to the live session's
+  `/tmp` first. A failed download or insufficient cache space stops installation
+  before erasure.
+
 The ISO build requires a verified Starch Lite package bundle. The installer
 verifies the bundle again before preparing the selected disk.
 The [Starch Lite reference](starch-lite.md) covers service integration.
