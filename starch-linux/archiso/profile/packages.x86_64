@@ -126,6 +126,7 @@ wvdial
 xdg-utils
 xfsprogs
 xl2tpd
+zram-generator
 zsh
 
 # additonal packages start here 

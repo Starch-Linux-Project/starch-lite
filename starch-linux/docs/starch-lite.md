@@ -11,8 +11,11 @@ low-memory settings and Xfce defaults. Thunar is the file manager; compositing a
 restoration are off by default. Standard user folders are created at login.
 A recovery text login is available with **Ctrl+Alt+F2**.
 
-The live ISO uses Xfce and LightDM with systemd and the Arch `linux` kernel. Starch's Lite configuration package
-is bundled with the ISO and has no dedicated binary update repository.
+The live ISO uses Xfce and LightDM with systemd and the Arch `linux` kernel.
+It enables compressed swap in RAM using zram. Swap capacity is half of
+usable RAM, up to 4 GiB. Memory is allocated as pages are swapped out.
+Starch's Lite configuration package is bundled with the ISO and has no
+dedicated binary update repository.
 
 ## Audio and sessions
 
