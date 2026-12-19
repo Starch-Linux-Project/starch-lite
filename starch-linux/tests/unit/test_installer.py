@@ -20,6 +20,30 @@ import validate
 
 
 class InstallerSafety(unittest.TestCase):
+    def test_low_memory_is_automatic_and_matches_warning(self):
+        requirements = yaml.safe_load((ROOT / 'calamares/modules/welcome.conf').read_text())['requirements']
+        self.assertEqual(requirements['requiredRam'], 2)
+        self.assertIn('ram', requirements['check'])
+        self.assertNotIn('ram', requirements['required'])
+        presentation = (ROOT / 'packages/calamares/0004-starch-installer-presentation.patch').read_text()
+        self.assertIn('ram <= Calamares::GiBtoBytes( 2.0 )', presentation)
+        self.assertIn('insert( "starchLowMemory", lowMemory );', presentation)
+        self.assertNotIn('QCheckBox', presentation)
+        self.assertIn('double( availableRam ) > double( requiredRam )', presentation)
+        self.assertEqual(presentation.count('Low-memory mode is active'), 1)
+        self.assertIn('after erasing the disk', presentation)
+        welcome = (ROOT / 'calamares/branding/starch/welcome.html').read_text()
+        self.assertNotIn('low-memory', welcome.lower())
+
+    def test_welcome_issues_wrap_to_viewport(self):
+        patch = (ROOT / 'packages/calamares/0004-starch-installer-presentation.patch').read_text()
+        additions = '\n'.join(line[1:] for line in patch.splitlines() if line.startswith('+'))
+        self.assertIn('Qt::TextWordWrap', additions)
+        self.assertIn('view->viewport()->width()', additions)
+        self.assertIn('bounds.height()', additions)
+        self.assertIn('setResizeMode( QListView::Adjust )', additions)
+        self.assertIn('setHorizontalScrollBarPolicy( Qt::ScrollBarAlwaysOff )', additions)
+
     def test_pacstrap_retries_transient_mirror_failures(self):
         with tempfile.TemporaryDirectory() as directory, \
              patch.object(bootstrap, 'command', side_effect=[RuntimeError('mirror'), None]) as command, \

@@ -1,6 +1,8 @@
 # Licensing and provenance
 
-Original Starch Linux software in this repository is licensed under the GNU
+Starch Lite is an independent distribution within the Starch Linux Project.
+
+Original Starch Lite software in this repository is licensed under the GNU
 General Public License, version 3 or (at your option) any later version. The
 complete terms are in [`LICENSE`](../LICENSE). This license does not replace or override the
 licenses of bundled third-party material.
@@ -10,7 +12,7 @@ The `fastfetch-text` artwork and its copy at
 CC0 1.0 Universal. The complete CC0 terms are in
 [`LICENSES/CC0-1.0.txt`](../LICENSES/CC0-1.0.txt).
 
-The Starch Linux name and branding are not granted under either software or
+The Starch Lite name and branding are not granted under either software or
 artwork license. Modified distributions and forks must remove that identity and
 use another name. See [`NOTICE.md`](../NOTICE.md) for the project name
 policy.

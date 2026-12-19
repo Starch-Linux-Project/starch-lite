@@ -1,6 +1,9 @@
 import json
 import hashlib
 import shutil
+import tempfile
+from pathlib import Path
+from preflight import PACKAGE_CACHE, retain_packages
 from runtime import DATA, LOG, STATE, chroot, command, target
 from profiles import DESKTOP, LITE_PACKAGES, PROFILE, validate_selection, verified_bundle
 from repositories import RANKED_CONFIG, prepare_lite_keyring
@@ -52,7 +55,19 @@ def run(gs):
     # artix-keyring itself comes from the signed Artix repository transaction.
     archives = [p for p in archives if p.name.startswith('starch-lite-')]
     # Fresh root and keyring; never copy the live filesystem or its users.
-    pacstrap(root, config_path, keyring_args, packages)
+    if selection.get('low_memory') is True:
+        db = STATE / 'low-memory-db'
+        downloads = json.loads((db / 'archives.json').read_text())
+        args = ['pacman', '--config', config_path, *keyring_args, '--dbpath', db,
+                '--logfile', STATE / 'pacman-bootstrap.log']
+        # Only target()'s verified root can host this temporary repository.
+        with tempfile.TemporaryDirectory(prefix='.starch-packages-', dir=root) as directory:
+            retain_packages(args, db, packages, downloads, target_cache=Path(directory))
+            pacstrap(root, STATE / 'retained-pacman.conf', keyring_args, packages)
+        shutil.rmtree(db)
+    else:
+        pacstrap(root, STATE / 'retained-pacman.conf', keyring_args, packages)
+        shutil.rmtree(PACKAGE_CACHE)
     shutil.copyfile(config_path, root / 'etc/pacman.conf')
     chroot(root, 'pacman-key', '--populate', 'artix', 'archlinux')
     if archives:
@@ -72,6 +87,7 @@ def run(gs):
     apply_defaults(root)
     manifests = root / 'var/log/starch-installer'
     manifests.mkdir(parents=True, exist_ok=True, mode=0o700)
+    shutil.copyfile(STATE / 'resolved-packages.txt', manifests / 'resolved-packages.txt')
     requested = packages + list(LITE_PACKAGES)
     (manifests / 'requested-packages.txt').write_text('\n'.join(requested) + '\n')
     (manifests / 'profile.txt').write_text(selection['profile'] + '\n')

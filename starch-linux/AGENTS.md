@@ -70,8 +70,10 @@ is configured.
 
 Preserve these boundaries unless the task explicitly changes them:
 
-- Installation downloads fresh target packages with `pacstrap`; it does not
-  clone the live filesystem into the target.
+- Preflight resolves system packages before erasure. Low-memory mode activates
+  automatically at 2 GiB or less and defers downloads to the verified target. Otherwise
+  downloads complete in live storage before erasure. Both modes use a local
+  signed-package repository for `pacstrap` and preserve Lite signing trust.
 - Installation erases the selected whole disk. There is no supported manual
   partitioning, install-alongside, or dual-boot workflow.
 - UEFI and legacy BIOS are supported installation modes. Secure Boot is not a

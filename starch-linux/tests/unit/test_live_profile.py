@@ -11,6 +11,13 @@ PROFILE = ROOT / "archiso/profile"
 FS = PROFILE / "airootfs"
 
 class LiveProfile(unittest.TestCase):
+    def test_live_zram_swap(self):
+        packages = (PROFILE / "packages.x86_64").read_text().splitlines()
+        self.assertIn("zram-generator", packages)
+        config = configparser.ConfigParser()
+        config.read(FS / "etc/systemd/zram-generator.conf")
+        self.assertEqual(config["zram0"]["zram-size"], "min(ram / 2, 4096)")
+
     def test_installer_requires_matching_kpmcore_in_live_image(self):
         with patch.object(sys, 'path', [str(ROOT / 'scripts/validate'), *sys.path]):
             from calamares_linkage import check_kpmcore
